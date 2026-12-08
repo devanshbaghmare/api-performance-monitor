@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Performance Monitor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+
+        <header>
+            <h1>API Performance Monitor</h1>
+            <p>Monitor API response time and status</p>
+        </header>
+
+        <div class="card">
+            <h2>Test Your API</h2>
+
+            <form method="POST">
+                <input
+                    type="url"
+                    name="url"
+                    placeholder="https://jsonplaceholder.typicode.com/posts/1"
+                    required
+                >
+                <button type="submit">Check API</button>
+            </form>
+        </div>
+
+        {% if result %}
+        <div class="card result">
+            <h2>API Test Result</h2>
+
+            <div class="info">
+                <p>API URL</p>
+                <strong>{{ result.url }}</strong>
+            </div>
+
+            <div class="info">
+                <p>Status Code</p>
+                <strong>{{ result.status_code }}</strong>
+            </div>
+
+            <div class="info">
+                <p>Response Time</p>
+                <strong>
+                    {{ result.response_time if result.response_time is not none else "N/A" }}
+                    {% if result.response_time is not none %}ms{% endif %}
+                </strong>
+            </div>
+
+            <div class="info">
+                <p>Status</p>
+                <strong class="{{ 'success' if result.status == 'Success' else 'failed' }}">
+                    {{ result.status }}
+                </strong>
+            </div>
+
+            {% if result.error %}
+                <p class="error">{{ result.error }}</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <h2>Recent API Test History</h2>
+
+            {% if history %}
+            <div class="history-list">
+                {% for item in history %}
+                <div class="info">
+                    <p>{{ item.checked_at }}</p>
+                    <strong>{{ item.url }}</strong>
+                    <p>Status Code: {{ item.status_code }}</p>
+                    <p>
+                        Response Time:
+                        {{ item.response_time if item.response_time is not none else "N/A" }}
+                        {% if item.response_time is not none %}ms{% endif %}
+                    </p>
+                    <strong class="{{ 'success' if item.status == 'Success' else 'failed' }}">
+                        {{ item.status }}
+                    </strong>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+                <p>No API tests yet.</p>
+            {% endif %}
+        </div>
+
+        <footer>
+            <p>Built with Python, Flask, SQLite and Requests</p>
+        </footer>
+
+    </div>
+
+</body>
+</html>
